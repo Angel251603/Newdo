@@ -18,6 +18,8 @@ export default function RootLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)/RoleSelect" />
+      <Stack.Screen name="(auth)/ClientOnboarding" />
+      <Stack.Screen name="(tabs)/Feed" />
     </Stack>
   );
 }
