@@ -19,6 +19,7 @@ export default function RootLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)/RoleSelect" />
       <Stack.Screen name="(auth)/ClientOnboarding" />
+      <Stack.Screen name="(auth)/StylistOnboarding" />
       <Stack.Screen name="(tabs)/Feed" />
     </Stack>
   );
