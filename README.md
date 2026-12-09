@@ -68,8 +68,8 @@ Warm, playful, and a little feminine — but welcoming to everyone. Think "cute 
 Currently in early development. Screens built so far:
 - [x] Splash / loading screen
 - [x] Role selection (Client vs. Stylist)
-- [ x] Client onboarding
-- [x ] Stylist onboarding
+- [x] Client onboarding
+- [x] Stylist onboarding
 - [ ] Swipe / discovery feed
 - [ ] Match + chat
 - [ ] Booking + payments
