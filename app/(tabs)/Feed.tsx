@@ -1,4 +1,3 @@
-import { useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, Image, ScrollView,
   TouchableOpacity, Modal, Dimensions, SafeAreaView,
@@ -9,6 +8,8 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
   interpolate, Extrapolation, runOnJS,
 } from 'react-native-reanimated';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useClientPrefs } from '../../lib/ClientPrefs';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const THRESHOLD = SCREEN_W * 0.28;
@@ -80,14 +81,31 @@ export default function Feed() {
   const [matched, setMatched] = useState<Stylist | null>(null);
   const translateX = useSharedValue(0);
 
-  const stylist = STYLISTS[index];
+  const { wantedStyles, setWantedStyles } = useClientPrefs();
+
+// Only show stylists who offer at least one style the client wants
+const visible = useMemo(
+  () =>
+    STYLISTS.filter(
+      s => wantedStyles.length === 0 || s.specialties.some(t => wantedStyles.includes(t))
+    ),
+  [wantedStyles]
+);
+
+// Start the stack over whenever the client changes their styles
+useEffect(() => {
+  setIndex(0);
+  translateX.value = 0;
+}, [wantedStyles]);
+
+const stylist = visible[index];
 
   const finishSwipe = useCallback((dir: 'left' | 'right') => {
-    const swiped = STYLISTS[index];
+    const swiped = visible[index];
     if (dir === 'right' && swiped?.likesYou) setMatched(swiped);
     translateX.value = 0;
     setIndex(i => i + 1);
-  }, [index, translateX]);
+  }, [index,visible, translateX]);
 
   const flyOff = (dir: 'left' | 'right') => {
     translateX.value = withTiming(
@@ -131,6 +149,29 @@ export default function Feed() {
   return (
     <SafeAreaView style={styles.safe}>
       <Text style={styles.logo}>NewDo</Text>
+      <View style={styles.chipsRow}>
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}
+  >
+    {wantedStyles.map(t => (
+      <TouchableOpacity
+        key={t}
+        style={styles.chip}
+        onPress={() => setWantedStyles(wantedStyles.filter(x => x !== t))}
+      >
+        <Text style={styles.chipText}>{t}  ✕</Text>
+      </TouchableOpacity>
+    ))}
+    <TouchableOpacity
+      style={[styles.chip, styles.chipAdd]}
+      onPress={() => router.push('/(tabs)/EditStyles')}
+    >
+      <Text style={styles.chipAddText}>+ Edit styles</Text>
+    </TouchableOpacity>
+  </ScrollView>
+</View>
 
       {stylist ? (
         <>
@@ -306,4 +347,12 @@ const styles = StyleSheet.create({
   matchPrimaryText: { fontSize: 15, fontWeight: '700', color: '#2C5F2D' },
   matchSecondary: { padding: 16, marginTop: 4 },
   matchSecondaryText: { fontSize: 14, color: '#fff' },
+  chipsRow: { height: 40, alignSelf: 'stretch', marginBottom: 10 },
+chip: {
+  paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16,
+  backgroundColor: '#F3FAF0', borderWidth: 1, borderColor: '#2C5F2D',
+},
+chipText: { fontSize: 12, color: '#2C5F2D', fontWeight: '600' },
+chipAdd: { backgroundColor: '#CDE77F', borderColor: '#CDE77F' },
+chipAddText: { fontSize: 12, color: '#2C5F2D', fontWeight: '700' },
 });

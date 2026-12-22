@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { supabase } from '../lib/Supabase';
 
 import ScissorsIcon from '../assets/scissors.svg';
 
@@ -56,9 +57,10 @@ export default function SplashScreen() {
     pulseDot(dot2, 200);
     pulseDot(dot3, 400);
 
-    const timer = setTimeout(() => {
-      router.replace('/(auth)/RoleSelect');
-    }, 2500);
+    const timer = setTimeout(async () => {
+  const { data } = await supabase.auth.getSession();
+  router.replace(data.session ? '/(tabs)/Feed' : '/(auth)/Auth');
+}, 2500);
 
     return () => clearTimeout(timer);
   }, []);

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Slider from '@react-native-community/slider';
+import { useClientPrefs } from '../../lib/ClientPrefs';
 
 const PRESET_TAGS = [
   'Braids','Boho braids', 'Locs', 'Natural Styles', 'Protective Styles',
@@ -15,7 +16,7 @@ const PRESET_TAGS = [
 const TOTAL_STEPS = 4;
 
 export default function ClientOnboarding() {
-  const router = useRouter();
+  const router = useRouter(); const { setWantedStyles } = useClientPrefs();
   const [step, setStep] = useState(1);
 
   // Step 1
@@ -57,7 +58,10 @@ export default function ClientOnboarding() {
 
   const handleNext = () => {
     if (step < TOTAL_STEPS) setStep(s => s + 1);
-    else router.replace('/(tabs)/Feed');
+    else {
+  setWantedStyles(selectedTags.filter(t => t !== 'Other'));
+  router.replace('/(tabs)/Feed');
+}
   };
 
   return (
