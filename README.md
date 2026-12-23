@@ -70,7 +70,7 @@ Currently in early development. Screens built so far:
 - [x] Role selection (Client vs. Stylist)
 - [x] Client onboarding
 - [x] Stylist onboarding
-- [ ] Swipe / discovery feed
+- [x] Swipe / discovery feed
 - [ ] Match + chat
 - [ ] Booking + payments
 - [ ] Ratings system
